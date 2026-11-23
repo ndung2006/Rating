@@ -1,0 +1,11 @@
+{
+  "result": {
+    "email": "vtvguest@ami.vn",
+    "first_name": "VTV",
+    "id": 25,
+    "is_active": true,
+    "is_anonymous": false,
+    "last_name": "GUEST",
+    "username": "vtvguest"
+  }
+}

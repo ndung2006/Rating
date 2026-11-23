@@ -1,0 +1,13 @@
+{
+  "name": "vtv-ratings-clone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bảng đo lường khán giả VTV - bản dựng độc lập dùng API tài khoản khách",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

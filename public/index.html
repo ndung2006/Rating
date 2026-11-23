@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>VTV Ratings · Đo lường khán giả</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="VTV Ratings">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <rect x="2" y="9" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M22 13l7-4v14l-7-4z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text"><strong>VTV</strong> RATINGS</span>
+      </a>
+      <nav class="nav" aria-label="Điều hướng">
+        <a href="#kpi">Tổng quan</a>
+        <a href="#channels">Kênh</a>
+        <a href="#regions">Vùng</a>
+        <a href="#timebands">Khung giờ</a>
+        <a href="#platforms">Thiết bị</a>
+      </nav>
+      <div class="user">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="user-name">Đang kết nối…</span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">KÊNH TRUYỀN HÌNH VTV</p>
+          <h1>Đo lường khán giả truyền hình</h1>
+          <p class="lede">
+            Tổng hợp Rating, Avg.Reach và thời lượng xem theo ngày, kênh, vùng, khung giờ và thiết bị.
+            Dữ liệu lấy trực tiếp từ tài khoản khách của hệ thống đo lường.
+          </p>
+        </div>
+        <div class="hero-stamp">
+          <span>Kỳ dữ liệu</span>
+          <strong id="range-label">—</strong>
+          <small id="generated-at"></small>
+        </div>
+      </section>
+
+      <section class="card filters" aria-label="Bộ lọc">
+        <div class="filter-row">
+          <div class="presets" role="group" aria-label="Chọn nhanh">
+            <button type="button" class="chip" data-preset="yesterday">Hôm qua</button>
+            <button type="button" class="chip" data-preset="7d">7 ngày</button>
+            <button type="button" class="chip" data-preset="30d">30 ngày</button>
+          </div>
+          <label class="field">
+            <span>Từ ngày</span>
+            <input type="date" id="from-date" />
+          </label>
+          <label class="field">
+            <span>Đến ngày</span>
+            <input type="date" id="to-date" />
+          </label>
+          <div class="spacer"></div>
+          <button type="button" class="btn primary" id="apply">Áp dụng</button>
+          <button type="button" class="btn ghost" id="reset">Xóa lọc</button>
+        </div>
+        <div class="filter-row wrap">
+          <details class="multi" data-key="channels" data-label="Kênh">
+            <summary><span>Kênh</span><em>Tất cả</em></summary>
+            <div class="multi-menu"></div>
+          </details>
+          <details class="multi" data-key="regions" data-label="Vùng">
+            <summary><span>Vùng</span><em>Tất cả</em></summary>
+            <div class="multi-menu"></div>
+          </details>
+          <details class="multi" data-key="timebands" data-label="Khung giờ">
+            <summary><span>Khung giờ</span><em>Tất cả</em></summary>
+            <div class="multi-menu"></div>
+          </details>
+          <details class="multi" data-key="platforms" data-label="Thiết bị">
+            <summary><span>Thiết bị</span><em>Tất cả</em></summary>
+            <div class="multi-menu"></div>
+          </details>
+          <details class="multi" data-key="events" data-label="Thể loại">
+            <summary><span>Thể loại</span><em>Tất cả</em></summary>
+            <div class="multi-menu"></div>
+          </details>
+          <span class="status" id="status" role="status"></span>
+        </div>
+      </section>
+
+      <div class="error-banner" id="error-banner" hidden></div>
+
+      <section id="kpi" class="kpi-grid" aria-label="Chỉ số tổng quan"></section>
+
+      <section class="grid-2">
+        <article class="card" id="trend-card">
+          <header class="card-head">
+            <h2>Biến động Rating (%) và Avg.Reach (%) theo ngày</h2>
+            <p>Chỉ số phần trăm trên toàn bộ kênh trong kỳ đã chọn.</p>
+          </header>
+          <div class="chart" id="trend"><div class="skeleton"></div></div>
+        </article>
+        <article class="card" id="platforms">
+          <header class="card-head">
+            <h2>Thị phần Rating theo thiết bị</h2>
+            <p>Tỷ trọng Rating (người/phút) của từng nền tảng.</p>
+          </header>
+          <div class="chart donut-wrap" id="platforms-chart"><div class="skeleton"></div></div>
+        </article>
+      </section>
+
+      <section class="card" id="channels">
+        <header class="card-head row">
+          <div>
+            <h2>Rating theo kênh</h2>
+            <p>Xếp hạng kênh theo Rating (người/phút) trong kỳ.</p>
+          </div>
+          <span class="badge" id="channels-count"></span>
+        </header>
+        <div class="chart" id="channels-chart"><div class="skeleton"></div></div>
+      </section>
+
+      <section class="grid-2">
+        <article class="card" id="regions">
+          <header class="card-head">
+            <h2>Rating theo vùng</h2>
+            <p>So sánh 6 vùng thị trường.</p>
+          </header>
+          <div class="chart" id="regions-chart"><div class="skeleton"></div></div>
+        </article>
+        <article class="card" id="timebands">
+          <header class="card-head">
+            <h2>Rating theo khung giờ</h2>
+            <p>Rating trung bình của từng khung giờ phát sóng.</p>
+          </header>
+          <div class="chart" id="timebands-chart"><div class="skeleton"></div></div>
+        </article>
+      </section>
+
+      <section class="card">
+        <header class="card-head row">
+          <div>
+            <h2>Chỉ số chi tiết theo kênh</h2>
+            <p>Rating, Avg.Reach, Rating % và Reach % của từng kênh.</p>
+          </div>
+          <button type="button" class="btn ghost" id="export">Xuất CSV</button>
+        </header>
+        <div class="table-wrap" id="table"><div class="skeleton"></div></div>
+      </section>
+
+      <footer class="footer">
+        <span>Bản dựng độc lập · Nguồn dữ liệu: ratings.vtv.vn (tài khoản khách).</span>
+        <span id="footer-user"></span>
+      </footer>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

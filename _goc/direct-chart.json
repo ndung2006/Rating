@@ -1,0 +1,3 @@
+{
+  "message": "Error: (1105, \"errCode = 2, detailMessage = Unknown column 'channel_name_tvd' in 'table list' in AGGREGATE clause\")"
+}

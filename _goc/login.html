@@ -1,0 +1,382 @@
+
+
+
+  
+
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>VTVRatings</title>
+
+    
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="description" content="">
+      <meta name="author" content="">
+    
+
+    
+      <link href="/static/appbuilder/css/bootstrap.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/fontawesome/fontawesome.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/fontawesome/regular.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/fontawesome/solid.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/fontawesome/brands.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/fontawesome/v4-shims.min.css" rel="stylesheet">
+      
+      <link href="/static/appbuilder/css/bootstrap-datepicker/bootstrap-datepicker3.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/select2/select2.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/select2/select2-bootstrap.min.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/flags/flags16.css" rel="stylesheet">
+      <link href="/static/appbuilder/css/ab.css" rel="stylesheet">
+    
+
+    
+      <script src="/static/appbuilder/js/jquery-latest.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+      <script src="/static/appbuilder/js/ab_filters.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+      <script src="/static/appbuilder/js/ab_actions.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+    
+  </head>
+  <body >
+    
+<div class="modal fade" id="modal-confirm" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">
+                User confirmation needed
+                </h4>
+            </div>
+            <div class="modal-body">
+                <div class="modal-text"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <a href="#" id='modal-confirm-ok' class="btn btn-danger danger">OK</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-alert" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div><h4 class="modal-text"></h4></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<header class="top" role="header">
+    <style>
+        /* Import font Google */
+        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap');
+
+        /* Quy tắc chung cho body */
+        body {
+            margin: 0;
+            overflow-x: hidden; /* Ngăn cuộn ngang */
+            background-color: #fff; /* Đảm bảo nền body là trắng */
+        }
+
+        /* Wrapper chứa toàn bộ phần login */
+        .login-wrapper {
+            display: grid;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            height: 100vh;
+            background-color: #fff; /* Nền trắng như hình mẫu */
+            overflow: hidden; /* Ngăn cuộn cục bộ trong login-wrapper */
+        }
+
+        /* Quy tắc cho màn hình điện thoại và các màn hình nhỏ hơn (max-width: 768px) */
+        @media (max-width: 768px) {
+            .login-wrapper {
+                grid-template-columns: 1fr; /* Chỉ 1 cột, form chiếm toàn bộ */
+            }
+
+            .image-container {
+                display: none !important; /* **Ẩn hoàn toàn ảnh trên màn hình điện thoại, với độ ưu tiên cao** */
+            }
+
+            .login-container {
+                grid-column: 1 / -1; /* **Chiếm toàn bộ chiều rộng có sẵn** */
+                padding: 40px 20px; /* Điều chỉnh padding cho mobile để phù hợp hơn (giảm ngang) */
+                align-items: flex-start; /* Căn trái các phần tử con */
+                text-align: left; /* Căn trái văn bản mặc định */
+            }
+
+            /* Điều chỉnh lại kích thước logo và khoảng cách cho màn hình nhỏ */
+            .neotam-logo {
+                max-width: 180px; /* Kích thước nhỏ hơn trên mobile */
+                margin-bottom: 30px;
+                align-self: flex-start; /* Căn trái logo trên mobile */
+            }
+            .title {
+                font-size: 26px; /* Kích thước chữ nhỏ hơn trên mobile */
+                text-align: left; /* Căn trái tiêu đề */
+            }
+            .description, .guest-info {
+                font-size: 13px; /* Kích thước chữ nhỏ hơn trên mobile */
+                text-align: left; /* Căn trái mô tả và thông tin khách */
+            }
+            .form .form-control {
+                max-width: 100%; /* Cho phép input full width trên mobile */
+                /* padding-left đã được điều chỉnh ở phần chung, sẽ áp dụng cho mobile */
+            }
+            .btn-primary {
+                max-width: 150px; /* Giữ kích thước nút Đăng nhập trên mobile */
+                margin: 0 auto; /* Đảm bảo nút vẫn căn giữa trên mobile */
+                display: block; /* Đảm bảo nút là block để margin auto hoạt động */
+            }
+            .control-label {
+                font-size: 14px; /* Điều chỉnh kích thước label trên mobile */
+                text-align: left; /* Căn trái label */
+            }
+            .input-group {
+                justify-content: flex-start; /* Căn trái input group */
+                width: 100%; /* Cho input group chiếm hết chiều rộng khả dụng */
+                max-width: 300px; /* Giới hạn chiều rộng trên mobile */
+                margin: 0 0 25px 0; /* Đặt margin về 0, chỉ giữ margin-bottom */
+            }
+            /* Đảm bảo form căn trái trên mobile */
+            .form {
+                width: 100%;
+                max-width: 400px; /* Giới hạn chiều rộng form trên mobile */
+                margin: 0 auto; /* Căn giữa form trên mobile */
+                text-align: left; /* Đảm bảo các label và input group căn trái trong form */
+            }
+            .controls {
+                width: 100%; /* Đảm bảo controls chiếm hết chiều rộng để nút căn giữa */
+                display: flex;
+                justify-content: center; /* Căn giữa nút trong controls */
+            }
+        }
+
+        /* Quy tắc cho màn hình máy tính và các màn hình lớn hơn (min-width: 769px) */
+        @media (min-width: 769px) {
+            .login-wrapper {
+                /* Form bên trái (5fr), ảnh bên phải (7fr) */
+                grid-template-columns: 5fr 7fr;
+            }
+
+            .image-container {
+                /* image-container là phần tử thứ hai trong HTML, sẽ nằm ở cột thứ hai */
+                grid-column: 2; /* Đảm bảo ảnh nằm ở cột thứ 2 */
+                display: flex; /* Đảm bảo hiển thị và căn giữa ảnh */
+                height: 100%; /* Ảnh chiếm hết chiều cao trên màn hình lớn */
+            }
+            .login-container {
+                /* login-container là phần tử thứ nhất trong HTML, sẽ nằm ở cột đầu tiên */
+                grid-column: 1; /* Đảm bảo form nằm ở cột đầu tiên */
+                padding: 80px 80px 80px 100px; /* Padding cho màn hình lớn */
+                align-items: flex-start; /* Căn lề trái tất cả các phần tử con */
+                text-align: left; /* Căn lề trái văn bản */
+            }
+            .neotam-logo {
+                align-self: flex-start; /* Căn lề trái logo */
+            }
+            .title, .description, .guest-info, .control-label {
+                text-align: left; /* Căn lề trái văn bản */
+            }
+            .input-group {
+                justify-content: flex-start; /* Căn lề trái input group */
+                margin-left: 0; /* Đảm bảo không có margin auto */
+            }
+            .form .form-control {
+                max-width: 400px; /* Kích thước cố định trên PC */
+            }
+            .controls {
+                width: 100%;
+                display: flex;
+                justify-content: center; /* Căn giữa nút trong controls */
+            }
+            .btn-primary {
+                margin: 0 auto; /* Căn giữa nút đăng nhập */
+                display: block; /* Đảm bảo nút là block để margin auto hoạt động */
+            }
+        }
+
+        /* Các quy tắc chung, áp dụng cho mọi kích thước màn hình trừ khi bị ghi đè bởi media query */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Căn giữa theo chiều dọc */
+            background-color: white;
+            box-shadow: none; /* Bỏ đổ bóng như hình mẫu */
+            border-radius: 0; /* Bỏ bo góc như hình mẫu */
+        }
+
+        .neotam-logo {
+            max-width: 250px; /* Kích thước logo mặc định */
+            margin-bottom: 60px; /* Khoảng cách dưới logo mặc định */
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .neotam-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .title {
+            font-size: 32px; /* Kích thước chữ Tiêu đề mặc định */
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 5px;
+        }
+
+        .description {
+            font-size: 16px;
+            color: #4A4A4A;
+            margin-bottom: 0px;
+            line-height: 1.5;
+        }
+
+        .guest-info {
+            font-size: 15px;
+            color: #4A4A4A;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .guest-info span {
+            font-weight: 600;
+            color: #000;
+        }
+
+        .form .form-control {
+            border-radius: 8px;
+            border: 1px solid #D1D5DB; /* Màu border nhạt hơn */
+            padding: 12px 10px; /* **Đã điều chỉnh padding-left xuống 10px để sát lề** */
+            font-size: 16px;
+            width: 100%; /* Đảm bảo chiều rộng đầy đủ */
+            box-sizing: border-box; /* Đảm bảo padding không làm tăng width */
+            color: #333;
+        }
+
+        .form .form-control:focus {
+            border-color: #A0A0A0; /* Màu border khi focus */
+            box-shadow: none; /* Không có đổ bóng khi focus */
+            background-color: #fff;
+            outline: none;
+        }
+
+        .btn-primary {
+            background-color: #000;
+            color: #6CE5E8; /* Màu xanh nhạt của chữ */
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            max-width: 150px; /* Giữ kích thước nút Đăng nhập như ban đầu */
+            text-align: center;
+            margin-top: 40px; /* Khoảng cách trên nút */
+        }
+
+        .btn-primary:hover {
+            background-color: #333;
+        }
+
+        .control-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 400px; /* Giới hạn chiều rộng input group */
+        }
+
+        /* **Đã xóa quy tắc cho .input-group i vì không còn icon** */
+        /* **Đã bỏ class .with-icon trong .form .form-control vì không còn icon** */
+
+        .image-container {
+            justify-content: center;
+            align-items: center;
+            background-color: #000; /* Nền đen cho ảnh */
+            width: 100%;
+            display: flex; /* Mặc định là flex để căn giữa ảnh */
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Đảm bảo ảnh phủ kín container */
+            display: block;
+        }
+    </style>
+</header>
+
+
+<div class="login-wrapper">
+    <div class="login-container"> 
+        <img src="/static/assets/images/neo_tam/LogoVTV.png" alt="NEO" class="neotam-logo" />
+        <div class="title">Xin chào!</div>
+        <div class="description">
+            Vui lòng điền thông tin đăng nhập
+        </div>
+        <div class="guest-info">
+            Hoặc sử dụng tài khoản công khai<br>
+            Tên tài khoản: <span>vtvguest</span><br>
+            Mật khẩu: <span>guest@neotam</span>
+        </div>
+
+        <form class="form" action="" method="post" name="login">
+            <input id="csrf_token" name="csrf_token" type="hidden" value="IjE1MWIzY2VmZWVjZjBlNzFiODIzYmMwMjc0M2U4MzJhZTZmMGExM2Mi.awBaCA.3P29-fgkci29syTjJ0E2B2mKbLU">
+            <div class="control-group">
+                <label class="control-label" for="username">Tên tài khoản</label>
+                <div class="input-group">
+                    
+                    <input autofocus class="form-control" id="username" name="username" required size="80" type="text" value=""> 
+                </div>
+            </div>
+            <div class="control-group">
+                <label class="control-label" for="password">Mật khẩu</label>
+                <div class="input-group">
+                    
+                    <input class="form-control" id="password" name="password" required size="80" type="password" value=""> 
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="controls">
+                    <input class="btn btn-primary" type="submit" value="Đăng nhập" />
+                    
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="image-container"> 
+        <img src="/static/assets/images/neo_tam/bg_right.jpg" alt="bg_right" />
+    </div>
+</div>
+
+
+
+    
+      <script src="/static/appbuilder/js/bootstrap.min.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+      <script src="/static/appbuilder/js/bootstrap-datepicker/bootstrap-datepicker.min.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+      <script src="/static/appbuilder/js/select2/select2.min.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+      <script src="/static/appbuilder/js/ab.js" nonce="SMAFSoluos5zuA8YNFTsUrMWTccsgBoN"></script>
+    
+
+    
+    
+
+    
+    
+  </body>
+</html>
