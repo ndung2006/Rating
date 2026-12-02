@@ -21,9 +21,8 @@
       <nav class="nav" aria-label="Điều hướng">
         <a href="#kpi">Tổng quan</a>
         <a href="#channels">Kênh</a>
-        <a href="#regions">Vùng</a>
-        <a href="#timebands">Khung giờ</a>
-        <a href="#platforms">Thiết bị</a>
+        <a href="#programs">Chương trình</a>
+        <a href="#categories">Thể loại</a>
       </nav>
       <div class="user">
         <span class="dot" aria-hidden="true"></span>
@@ -37,7 +36,7 @@
           <p class="eyebrow">KÊNH TRUYỀN HÌNH VTV</p>
           <h1>Đo lường khán giả truyền hình</h1>
           <p class="lede">
-            Tổng hợp Rating, Avg.Reach và thời lượng xem theo ngày, kênh, vùng, khung giờ và thiết bị.
+            Tổng hợp Rating, Avg.Reach và thời lượng xem theo ngày, kênh và nội dung chương trình.
             Dữ liệu lấy trực tiếp từ tài khoản khách của hệ thống đo lường.
           </p>
         </div>
@@ -72,18 +71,6 @@
             <summary><span>Kênh</span><em>Tất cả</em></summary>
             <div class="multi-menu"></div>
           </details>
-          <details class="multi" data-key="regions" data-label="Vùng">
-            <summary><span>Vùng</span><em>Tất cả</em></summary>
-            <div class="multi-menu"></div>
-          </details>
-          <details class="multi" data-key="timebands" data-label="Khung giờ">
-            <summary><span>Khung giờ</span><em>Tất cả</em></summary>
-            <div class="multi-menu"></div>
-          </details>
-          <details class="multi" data-key="platforms" data-label="Thiết bị">
-            <summary><span>Thiết bị</span><em>Tất cả</em></summary>
-            <div class="multi-menu"></div>
-          </details>
           <details class="multi" data-key="events" data-label="Thể loại">
             <summary><span>Thể loại</span><em>Tất cả</em></summary>
             <div class="multi-menu"></div>
@@ -99,17 +86,17 @@
       <section class="grid-2">
         <article class="card" id="trend-card">
           <header class="card-head">
-            <h2>Biến động Rating (%) và Avg.Reach (%) theo ngày</h2>
-            <p>Chỉ số phần trăm trên toàn bộ kênh trong kỳ đã chọn.</p>
+            <h2>Biến động Rating theo ngày</h2>
+            <p>Tổng Rating (người/phút) của toàn bộ kênh trong kỳ đã chọn.</p>
           </header>
           <div class="chart" id="trend"><div class="skeleton"></div></div>
         </article>
-        <article class="card" id="platforms">
+        <article class="card" id="categories">
           <header class="card-head">
-            <h2>Thị phần Rating theo thiết bị</h2>
-            <p>Tỷ trọng Rating (người/phút) của từng nền tảng.</p>
+            <h2>Thị phần Rating theo thể loại</h2>
+            <p>Tỷ trọng Rating (người/phút) của từng thể loại nội dung.</p>
           </header>
-          <div class="chart donut-wrap" id="platforms-chart"><div class="skeleton"></div></div>
+          <div class="chart donut-wrap" id="categories-chart"><div class="skeleton"></div></div>
         </article>
       </section>
 
@@ -124,32 +111,26 @@
         <div class="chart" id="channels-chart"><div class="skeleton"></div></div>
       </section>
 
-      <section class="grid-2">
-        <article class="card" id="regions">
-          <header class="card-head">
-            <h2>Rating theo vùng</h2>
-            <p>So sánh 6 vùng thị trường.</p>
-          </header>
-          <div class="chart" id="regions-chart"><div class="skeleton"></div></div>
-        </article>
-        <article class="card" id="timebands">
-          <header class="card-head">
-            <h2>Rating theo khung giờ</h2>
-            <p>Rating trung bình của từng khung giờ phát sóng.</p>
-          </header>
-          <div class="chart" id="timebands-chart"><div class="skeleton"></div></div>
-        </article>
+      <section class="card" id="days">
+        <header class="card-head">
+          <h2>Rating theo thứ trong tuần</h2>
+          <p>So sánh Rating (người/phút) giữa các ngày trong tuần.</p>
+        </header>
+        <div class="chart" id="days-chart"><div class="skeleton"></div></div>
       </section>
 
-      <section class="card">
+      <section class="card" id="programs">
         <header class="card-head row">
           <div>
-            <h2>Chỉ số chi tiết theo kênh</h2>
-            <p>Rating, Avg.Reach, Rating % và Reach % của từng kênh.</p>
+            <h2>Chi tiết theo nội dung chương trình</h2>
+            <p>Rating, Avg.Reach, Rating %, Reach %, Retention và thời lượng xem của từng chương trình.</p>
           </div>
-          <button type="button" class="btn ghost" id="export">Xuất CSV</button>
+          <div class="head-actions">
+            <span class="badge" id="programs-count"></span>
+            <button type="button" class="btn ghost" id="export">Xuất CSV</button>
+          </div>
         </header>
-        <div class="table-wrap" id="table"><div class="skeleton"></div></div>
+        <div class="table-wrap" id="programs-table"><div class="skeleton"></div></div>
       </section>
 
       <footer class="footer">

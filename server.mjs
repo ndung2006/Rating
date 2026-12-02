@@ -164,7 +164,7 @@ function axis(name, grain) {
   };
 }
 
-function queryBody({ id = 210, columns = [], metrics, filters = [], extras = {}, orderby, timeRange }) {
+function queryBody({ id = 214, columns = [], groupby = null, metrics, filters = [], extras = {}, orderby, timeRange }) {
   return {
     datasource: { id, type: "table" },
     force: false,
@@ -183,6 +183,7 @@ function queryBody({ id = 210, columns = [], metrics, filters = [], extras = {},
         custom_params: {},
         custom_form_data: {},
         row_limit: 50000,
+        ...(groupby ? { groupby } : {}),
         ...(orderby ? { orderby } : {}),
       },
     ],
@@ -191,11 +192,13 @@ function queryBody({ id = 210, columns = [], metrics, filters = [], extras = {},
       viz_type: "table",
       url_params: {},
       adhoc_filters: [],
-      dashboards: [87],
+      dashboards: [50],
       extra_form_data: { time_range: timeRange },
       force: false,
       result_format: "json",
       result_type: "full",
+      metrics,
+      ...(groupby ? { groupby } : {}),
     },
     result_format: "json",
     result_type: "full",
@@ -203,30 +206,33 @@ function queryBody({ id = 210, columns = [], metrics, filters = [], extras = {},
 }
 
 async function runQuery(spec) {
-  const body = queryBody(spec);
-  const res = await auth.fetch(
-    `/api/v1/chart/data?form_data=${encodeURIComponent(JSON.stringify({ slice_id: 628 }))}&dashboard_id=50`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": auth.csrf || "" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(90_000),
+  await auth.ensure();
+  const body = {
+    url: `${BASE}/api/v1/chart/data?dashboard_id=50`,
+    payload: queryBody(spec),
+    user_id: auth.user?.id ?? null,
+  };
+  const res = await auth.fetch("/rating/api/superset", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Origin: BASE,
     },
-  );
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(90_000),
+  });
   const text = await res.text();
-  if (!res.ok) {
-    let msg = text.slice(0, 300);
-    try {
-      msg = JSON.parse(text).message || msg;
-    } catch {
-      /* keep raw */
-    }
-    throw new Error(`Superset HTTP ${res.status}: ${msg}`);
+  let j;
+  try {
+    j = JSON.parse(text);
+  } catch {
+    throw new Error(`Proxy trả về dữ liệu không hợp lệ (HTTP ${res.status})`);
   }
-  const j = JSON.parse(text);
-  const r = j?.result?.[0];
-  if (r?.error) throw new Error(r.error);
-  return { colnames: r?.colnames || [], data: r?.data || [] };
+  if (!res.ok || j?.success === false) {
+    throw new Error(j?.error || text.slice(0, 300));
+  }
+  return { colnames: j.colnames || [], data: j.data || [] };
 }
 
 /* ------------------------------ helpers -------------------------------- */
@@ -276,35 +282,29 @@ async function buildDashboard(opts) {
   const dateFilter = { col: "date", op: "TEMPORAL_RANGE", val: rangeVal };
 
   const plain = (col, values) => (values.length ? [{ col, op: "IN", val: values }] : []);
-  const sentinel = (col, values) => [{ col, op: "IN", val: ["active", ...values] }];
+  const channelFilters = plain("channel_name_tvd", opts.channels);
+  const eventFilters = plain("firstlevel_vn", opts.events);
 
-  const filterOnly = [
-    dateFilter,
-    ...plain("channel_name_tvd", opts.channels),
-    ...plain("regional_name", opts.regions),
-    ...plain("time_band", opts.timebands),
-    ...plain("platform", opts.platforms),
-    ...plain("event_category_name", opts.events),
-  ];
+  const baseFilters = [dateFilter, ...channelFilters];
 
   const tasks = [
     [
       "kpi",
       {
-        id: 210,
+        id: 309,
         columns: [],
-        metrics: ["rating", "ave_reach", "rating%", "reach%", "minute_user_day"],
-        filters: filterOnly,
+        metrics: ["rating", "ave_reach", "rating%", "reach%", "minute_user_program"],
+        filters: [...baseFilters, ...eventFilters],
         timeRange,
       },
     ],
     [
       "trend",
       {
-        id: 210,
+        id: 214,
         columns: [axis("date", "P1D")],
-        metrics: ["rating", "ave_reach", "rating%", "reach%"],
-        filters: filterOnly,
+        metrics: ["rating"],
+        filters: baseFilters,
         extras: { time_grain_sqla: "P1D" },
         orderby: [["date", true]],
         timeRange,
@@ -313,43 +313,47 @@ async function buildDashboard(opts) {
     [
       "channels",
       {
-        id: 210,
-        columns: [axis("channel_name_tvd")],
-        metrics: ["rating", "ave_reach", "rating%", "reach%"],
-        filters: [...filterOnly, ...sentinel("channel_name_tvd", opts.channels)],
+        id: 214,
+        columns: [],
+        groupby: ["channel_name_tvd"],
+        metrics: ["rating"],
+        filters: baseFilters,
         orderby: [["rating", false]],
         timeRange,
       },
     ],
     [
-      "regions",
+      "programs",
       {
-        id: 210,
-        columns: [axis("regional_name")],
-        metrics: ["rating", "ave_reach"],
-        filters: [...filterOnly, ...sentinel("regional_name", opts.regions)],
+        id: 309,
+        columns: [],
+        groupby: ["program_name", "channel_name_tvd", "firstlevel_vn"],
+        metrics: ["rating", "ave_reach", "rating%", "reach%", "retention_rate", "minute_user_program"],
+        filters: [...baseFilters, ...eventFilters],
         orderby: [["rating", false]],
         timeRange,
       },
     ],
     [
-      "timebands",
+      "categories",
       {
-        id: 210,
-        columns: [axis("time_band")],
-        metrics: ["rating_timeband", "rating_timeband%"],
-        filters: [...filterOnly, ...sentinel("time_band", opts.timebands)],
-        orderby: [["rating_timeband", false]],
+        id: 309,
+        columns: [],
+        groupby: ["firstlevel_vn"],
+        metrics: ["rating", "ave_reach"],
+        filters: baseFilters,
+        orderby: [["rating", false]],
         timeRange,
       },
     ],
     [
-      "platforms",
+      "days",
       {
-        id: 210,
-        columns: [axis("platform")],
-        metrics: ["rating", "ave_reach"],
-        filters: [...filterOnly, ...sentinel("platform", opts.platforms)],
+        id: 214,
+        columns: [],
+        groupby: ["days_of_week"],
+        metrics: ["rating"],
+        filters: baseFilters,
         orderby: [["rating", false]],
         timeRange,
       },
@@ -369,9 +373,9 @@ async function buildDashboard(opts) {
     kpi: null,
     trend: [],
     channels: [],
-    regions: [],
-    timebands: [],
-    platforms: [],
+    programs: [],
+    categories: [],
+    days: [],
     errors: [],
   };
 

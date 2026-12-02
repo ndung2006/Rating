@@ -53,7 +53,7 @@ const KPI = [
   { key: "ave_reach", title: "AVG.REACH", sub: "người/lượt phát", color: "var(--cyan)", format: compact, full: (v) => `${nf0.format(v)} người/lượt phát` },
   { key: "rating%", title: "RATING", sub: "%", color: "var(--amber)", format: pct, full: (v) => `${nf2.format(v)}%` },
   { key: "reach%", title: "REACH", sub: "%", color: "var(--green)", format: pct, full: (v) => `${nf2.format(v)}%` },
-  { key: "minute_user_day", title: "PHÚT / NGƯỜI / NGÀY", sub: "thời lượng xem", color: "var(--violet)", format: (v) => nf1.format(v), full: (v) => `${nf1.format(v)} phút` },
+  { key: "minute_user_program", title: "PHÚT / NGƯỜI / CHƯƠNG TRÌNH", sub: "thời lượng xem", color: "var(--violet)", format: (v) => nf1.format(v), full: (v) => `${nf1.format(v)} phút` },
 ];
 
 const nf0 = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
@@ -175,7 +175,7 @@ function renderLine(host, rows, series) {
   for (let g = 0; g <= 4; g++) {
     const gy = P.t + (innerH * g) / 4;
     svgEl("line", { x1: P.l, y1: gy, x2: W - P.r, y2: gy, class: "grid-line" }, root);
-    svgText(root, P.l - 8, gy + 3, `${((max * (4 - g)) / 4).toFixed(1)}%`, "", "end");
+    svgText(root, P.l - 8, gy + 3, compact((max * (4 - g)) / 4), "", "end");
   }
   svgEl("line", { x1: P.l, y1: P.t, x2: P.l, y2: H - P.b, class: "axis-line" }, root);
 
@@ -196,7 +196,7 @@ function renderLine(host, rows, series) {
         root,
       );
       const title = svgEl("title", {}, dot);
-      title.textContent = `${fmtDateFull(r.date)} · ${s.label}: ${(Number(r[s.key]) || 0).toFixed(2)}%`;
+      title.textContent = `${fmtDateFull(r.date)} · ${s.label}: ${compact(Number(r[s.key]) || 0)}`;
     });
   }
 
@@ -250,7 +250,7 @@ function renderDonut(host, rows, labelKey, valueKey) {
 
   const wrap = document.createElement("div");
   wrap.className = "donut";
-  const root = svgEl("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", "aria-label": "Thị phần theo thiết bị" });
+  const root = svgEl("svg", { viewBox: `0 0 ${S} ${S}`, role: "img", "aria-label": "Thị phần theo thể loại" });
   svgEl("circle", { cx: S / 2, cy: S / 2, r: R, fill: "none", stroke: "#16223a", "stroke-width": 26 }, root);
 
   let offset = 0;
@@ -312,26 +312,30 @@ function renderKpis(kpi) {
   }).join("");
 }
 
-function renderTable(rows) {
-  const host = $("#table");
+function renderPrograms(rows) {
+  const host = $("#programs-table");
   if (!rows.length) {
     host.innerHTML = "";
-    return empty(host, "Không có dữ liệu kênh");
+    return empty(host, "Không có dữ liệu chương trình");
   }
   const body = rows
     .map(
       (r, i) => `<tr>
         <td class="rank">${i + 1}</td>
-        <td class="channel">${esc(r.channel_name_tvd ?? "—")}</td>
+        <td class="channel">${esc(r.program_name ?? "—")}</td>
+        <td>${esc(r.channel_name_tvd ?? "—")}</td>
+        <td>${esc(r.firstlevel_vn ?? "—")}</td>
         <td>${nf0.format(Number(r.rating) || 0)}</td>
         <td>${nf0.format(Number(r.ave_reach) || 0)}</td>
         <td>${nf2.format(Number(r["rating%"]) || 0)}%</td>
         <td>${nf2.format(Number(r["reach%"]) || 0)}%</td>
+        <td>${nf2.format(Number(r.retention_rate) || 0)}%</td>
+        <td>${nf1.format(Number(r.minute_user_program) || 0)}</td>
       </tr>`,
     )
     .join("");
   host.innerHTML = `<table>
-    <thead><tr><th>#</th><th>Kênh</th><th>Rating</th><th>Avg.Reach</th><th>Rating %</th><th>Reach %</th></tr></thead>
+    <thead><tr><th>#</th><th>Chương trình</th><th>Kênh</th><th>Thể loại</th><th>Rating</th><th>Avg.Reach</th><th>Rating %</th><th>Reach %</th><th>Retention %</th><th>Phút/người</th></tr></thead>
     <tbody>${body}</tbody>
   </table>`;
 }
@@ -347,21 +351,13 @@ function render(data) {
   $("#footer-user").textContent = u ? `Tài khoản: ${u.username}` : "";
 
   renderKpis(data.kpi);
-  renderLine($("#trend"), data.trend || [], [
-    { key: "rating%", label: "Rating %", color: "#ff5757" },
-    { key: "reach%", label: "Reach %", color: "#6ce5e8" },
-  ]);
-  renderDonut($("#platforms-chart"), data.platforms || [], "platform", "rating");
+  renderLine($("#trend"), data.trend || [], [{ key: "rating", label: "Rating", color: "#ff5757" }]);
+  renderDonut($("#categories-chart"), data.categories || [], "firstlevel_vn", "rating");
   renderBars($("#channels-chart"), data.channels || [], "channel_name_tvd", "rating", { color: "#ff5757", label: "Rating theo kênh", limit: 14 });
-  renderBars($("#regions-chart"), data.regions || [], "regional_name", "rating", { color: "#6ce5e8", label: "Rating theo vùng", limit: 8 });
-  renderBars($("#timebands-chart"), data.timebands || [], "time_band", "rating_timeband%", {
-    color: "#ffd04c",
-    format: (v) => `${nf2.format(v)}%`,
-    label: "Rating theo khung giờ",
-    limit: 24,
-  });
-  renderTable(data.channels || []);
   $("#channels-count").textContent = `${(data.channels || []).length} kênh`;
+  renderBars($("#days-chart"), data.days || [], "days_of_week", "rating", { color: "#6ce5e8", label: "Rating theo thứ", limit: 7 });
+  renderPrograms(data.programs || []);
+  $("#programs-count").textContent = `${(data.programs || []).length} chương trình`;
 }
 
 /* -------------------------------- load -------------------------------- */
@@ -390,9 +386,6 @@ async function load() {
       from: $("#from-date").value,
       to: $("#to-date").value,
       channels: selected("channels"),
-      regions: selected("regions"),
-      timebands: selected("timebands"),
-      platforms: selected("platforms"),
       events: selected("events"),
     };
     const res = await fetch("/api/dashboard", {
@@ -423,14 +416,25 @@ async function load() {
 /* --------------------------------- csv -------------------------------- */
 
 function exportCsv() {
-  const rows = state.data?.channels || [];
+  const rows = state.data?.programs || [];
   if (!rows.length) {
     showError("Chưa có dữ liệu để xuất CSV");
     return;
   }
-  const header = ["STT", "Kenh", "Rating", "Avg.Reach", "Rating %", "Reach %"];
+  const header = ["STT", "Chuong trinh", "Kenh", "The loai", "Rating", "Avg.Reach", "Rating %", "Reach %", "Retention %", "Phut/nguoi"];
   const lines = rows.map((r, i) =>
-    [i + 1, r.channel_name_tvd, r.rating, r.ave_reach, r["rating%"], r["reach%"]]
+    [
+      i + 1,
+      r.program_name,
+      r.channel_name_tvd,
+      r.firstlevel_vn,
+      r.rating,
+      r.ave_reach,
+      r["rating%"],
+      r["reach%"],
+      r.retention_rate,
+      r.minute_user_program,
+    ]
       .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
       .join(","),
   );
